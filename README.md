@@ -1,27 +1,22 @@
 # @red-cup-engineering/research-claim-reproduction-service
 
 <!-- 561-group-standards:badges:start -->
-[![Red Cup Engineering](https://img.shields.io/badge/561%20Group-Red%20Cup%20Engineering-c0392b)](https://github.com/red-cup-engineering)
-[![License: MIT](https://img.shields.io/badge/license-MIT-c0392b)](LICENSE)
-[![Indigenous data: CARE](https://img.shields.io/badge/Indigenous%20data-CARE-4b6f44)](https://github.com/red-cup-engineering/.github/blob/main/GOVERNANCE.md)
-[![Tips welcome](https://img.shields.io/badge/tips-welcome-d4a017)](https://github.com/561-group/.github/blob/main/TIPS.md)
+[![Red Cup Engineering](https://img.shields.io/badge/561%20Group-Red%20Cup%20Engineering-c0392b)](https://github.com/red-cup-engineering) [![License: MIT](https://img.shields.io/badge/license-MIT-c0392b)](LICENSE) [![Indigenous data: CARE](https://img.shields.io/badge/Indigenous%20data-CARE-4b6f44)](https://github.com/red-cup-engineering/.github/blob/main/GOVERNANCE.md) [![Tips welcome](https://img.shields.io/badge/tips-welcome-d4a017)](https://github.com/561-group/.github/blob/main/TIPS.md)
 <!-- 561-group-standards:badges:end -->
 
-Check every number in your paper. A paper states numbers in prose: sums of
-series, shares to two decimals, a sensitivity run with one assumption changed,
-the length of a list, whether some record in a register has some state. This
-service recomputes each one from the paper's source records, in exact decimal
-arithmetic, and reports for every claim the stated value, the derived value, and
-whether they agree. It then projects the tables the paper prints (CSV and Pandoc
-pipe tables) from the same records, so the printed numbers are the computed ones.
+Check every number in your paper.
+A paper states numbers in prose:
+sums of series, shares to two decimals, a sensitivity run with one assumption changed,
+the length of a list, whether some record in a register has some state.
+This service recomputes each one from the paper's source records, in exact decimal arithmetic, and reports for every claim the stated value, the derived value, and whether they agree.
+It then projects the tables the paper prints (CSV and Pandoc pipe tables) from the same records, so the printed numbers are the computed ones.
 
-The paper's repository holds **data only**: its records, and a JSON *claim-spec*
-that says which claim derives from what. All code is here, generic and
-deterministic, so a Science repository needs no Python, no scripts, and no
-supply chain beyond one devDependency.
+The paper's repository holds **data only**:
+its records, and a JSON *claim-spec* that says which claim derives from what.
+All code is here, generic and deterministic, so a Science repository needs no Python, no scripts, and no supply chain beyond one devDependency.
 
-Intended seat in the Group tree: `computer-documents-engineering-services-section/services/research-claim-reproduction-service`
-(beside `research-release-metadata-service` and `research-paper-authoring-service`).
+Intended seat in the Group tree:
+`computer-documents-engineering-services-section/services/research-claim-reproduction-service` (beside `research-release-metadata-service` and `research-paper-authoring-service`).
 
 ## Use it from a paper repository
 
@@ -31,9 +26,10 @@ npx reproduce-paper-claims --root . --spec claims/claims.json          # write o
 npx reproduce-paper-claims --root . --spec claims/claims.json --check  # write nothing; exit 1 on disagreement or drift
 ```
 
-`claims/claims.json` lists the records and claims; its `tables` member may name a
-sibling file (`"tables": "tables.json"`) holding tables, documents and any extra
-bindings. A Makefile or CI step is one line; the process exit status is the gate.
+`claims/claims.json` lists the records and claims;
+its `tables` member may name a sibling file (`"tables": "tables.json"`) holding tables, documents and any extra bindings.
+A Makefile or CI step is one line;
+the process exit status is the gate.
 
 | Exit | Meaning |
 | --- | --- |
@@ -78,16 +74,17 @@ zero). Records read from disk keep every number literal exactly, trailing zeros
 included. A decimal with a fractional part is written to JSON as a **string**
 (`"17.20"`), an integer as a number. Write stated decimals as strings.
 
-**agrees** is string equality of the canonical text of the stated and derived
-values (numbers by decimal text, strings as themselves, booleans as `true` /
-`false`). `"17.20"` agrees with a derived `17.20` and not with `"17.2"`.
+**agrees** is string equality of the canonical text of the stated and derived values (numbers by decimal text, strings as themselves, booleans as `true` /
+`false`).
+`"17.20"` agrees with a derived `17.20` and not with `"17.2"`.
 
-**Bindings** name values. A *source* binding selects `path` (a JSON Pointer) in a
-named record, then optionally `groupBy` (sum `value` by `floor(key / width) *
-width`, ascending, times `scale`; `require: {from, to}` demands every integer key
-exactly once; an empty interior group is refused), then optionally `slice`
-(half-open `[start, end)`, out-of-range refused). Any other binding is an
-expression. Bindings are lazy, memoized, and cycle-checked.
+**Bindings** name values.
+A *source* binding selects `path` (a JSON Pointer) in a named record, then optionally `groupBy` (sum `value` by `floor(key / width) *
+width`, ascending, times `scale`;
+`require: {from, to}` demands every integer key exactly once;
+an empty interior group is refused), then optionally `slice` (half-open `[start, end)`, out-of-range refused).
+Any other binding is an expression.
+Bindings are lazy, memoized, and cycle-checked.
 
 **Expressions** are scalars (literals), arrays (each element evaluated), or an
 object with exactly one operator key:
@@ -113,11 +110,10 @@ member name or a `/`-pointer, all predicates must hold, and a missing field is a
 refusal. Evaluation has a step budget (1,000,000 evaluations plus array elements
 built); `range` is capped at 100,000.
 
-**Claims** are `{id, manuscript, stated, expression, basis}`. Every field except
-`expression`'s result is itself an expression, so ids and bases can be built from
-data. `forEach: [{over, as, index?}, ...]` expands one entry into one claim per
-combination (nested in order), and `let` names intermediate values, so a
-sensitivity run over a record's own rows is one entry. Duplicate ids are refused.
+**Claims** are `{id, manuscript, stated, expression, basis}`.
+Every field except `expression`'s result is itself an expression, so ids and bases can be built from data.
+`forEach: [{over, as, index?}, ...]` expands one entry into one claim per combination (nested in order), and `let` names intermediate values, so a sensitivity run over a record's own rows is one entry.
+Duplicate ids are refused.
 A result is `{id, manuscript, stated, derived, agrees, basis}`.
 
 **Tables** are `{id, iterate?, let?, csv?, markdown?}`: one row per element of
@@ -132,10 +128,11 @@ LF replaced by CRLF, for checking legacy release bundles.
 
 ## Operations
 
-Every operation is a pure function (effect class **pure**: no filesystem, clock,
-network or randomness) and a command that reads one JSON value per input line and
-writes one JSON value per output line. A refusal is a thrown `TypeError` or
-`RangeError`; the command renders it as the operation runner's RFC 9457 problem,
+Every operation is a pure function (effect class **pure**:
+no filesystem, clock,
+network or randomness) and a command that reads one JSON value per input line and writes one JSON value per output line.
+A refusal is a thrown `TypeError` or `RangeError`;
+the command renders it as the operation runner's RFC 9457 problem,
 `{"type":"https://schemas.561.group/problems/operation-refused","title":"Operation refused","code":"TypeError","detail":"..."}`,
 and exits 2.
 
@@ -156,9 +153,9 @@ export function reproduceStatedClaims({ records, recordTexts, spec }) // -> { re
 echo '{"records":{"survey":{"respondents":50,"byGroup":[12,30,8]}},"spec":{"specVersion":"1","records":{"survey":"data/survey.json"},"claims":[{"id":"n","manuscript":"02","stated":50,"basis":"sum","expression":{"sum":{"pointer":{"record":"survey","path":"/byGroup"}}}}]}}' | npx reproduce-stated-claims
 ~~~
 
-Through the command or a market, numbers in `records` arrive as doubles: an
-integer beyond 2^53 or a decimal with more than 17 significant digits is not
-exact. Send `recordTexts` (JSON text) for those.
+Through the command or a market, numbers in `records` arrive as doubles:
+an integer beyond 2^53 or a decimal with more than 17 significant digits is not exact.
+Send `recordTexts` (JSON text) for those.
 
 ### projectDerivedTables
 
@@ -209,13 +206,10 @@ package is assigned. `test/fixtures/*.schema.json` are copies of the x402 packag
 
 ## The white-repopulation golden case
 
-`test/fixtures/white-repopulation/` is a snapshot of the paper that this service
-generalizes (CC-BY-4.0 data, see its `NOTICE`): its records, its claim-spec
-(`claims/claims.json`, `claims/tables.json`, written as data), the outputs its
-Python reproduction wrote (its claims JSON since re-written as canonical JSON), and the digests of its v0.1.0 release bundle. The
-tests run the runner on a copy and require byte-identical CSVs, claims JSON and
-`manuscript/90-appendix-a-tables.md`, and the recorded CRLF digests. Set
-`WHITE_REPOPULATION_ROOT` to also `--check` a live working tree.
+`test/fixtures/white-repopulation/` is a snapshot of the paper that this service generalizes (CC-BY-4.0 data, see its `NOTICE`):
+its records, its claim-spec (`claims/claims.json`, `claims/tables.json`, written as data), the outputs its Python reproduction wrote (its claims JSON since re-written as canonical JSON), and the digests of its v0.1.0 release bundle.
+The tests run the runner on a copy and require byte-identical CSVs, claims JSON and `manuscript/90-appendix-a-tables.md`, and the recorded CRLF digests.
+Set `WHITE_REPOPULATION_ROOT` to also `--check` a live working tree.
 
 ## Limitations
 
@@ -244,26 +238,21 @@ it does not duplicate an independent statistical math engine.
 
 A study explicitly names its question, target population, unit of analysis,
 variable and measurement level, dataset identity and revision, codebook,
-sampling frame/strata where relevant, missingness policy and declared
-analysis scope. The producer refuses duplicate case identifiers, undeclared
-raw columns, unknown codebook categories, unknown sampling strata and
-unresolved nonresponse in a probability-design analysis. Source record
-identity is computed with the already selected content-address dependency
-and may be required to equal a caller-supplied expected address. The output
-contains aggregates, not case records, and never authorizes publication.
+sampling frame/strata where relevant, missingness policy and declared analysis scope.
+The producer refuses duplicate case identifiers, undeclared raw columns, unknown codebook categories, unknown sampling strata and unresolved nonresponse in a probability-design analysis.
+Source record identity is computed with the already selected content-address dependency
+and may be required to equal a caller-supplied expected address.
+The output contains aggregates, not case records, and never authorizes publication.
 
 The result clearly separates **calculated** from **established**:
 `scientificReceiving: "not-independently-received"`,
-`sourceAuthenticity: "not-independently-verified"`, and
-`publicationAuthorized: false`. Weight concentration is not a survey
-design, coder agreement is not construct validity, and a declared SRSWOR
-sampling method is not proof that recruitment actually used that method.
+`sourceAuthenticity: "not-independently-verified"`, and `publicationAuthorized: false`.
+Weight concentration is not a survey design, coder agreement is not construct validity, and a declared SRSWOR sampling method is not proof that recruitment actually used that method.
 No observational p-values, confidence bounds, causal conclusions
 or estimates of unmeasured nonresponse bias are manufactured.
 
-The envelope is compatible with social-science practice: UNECE GSBPM 5.2
-statistical-production activities, the DDI-Codebook 2.6 notion of
-study/variable/question-level metadata, and AAPOR disposition definitions.
+The envelope is compatible with social-science practice:
+UNECE GSBPM 5.2 statistical-production activities, the DDI-Codebook 2.6 notion of study/variable/question-level metadata, and AAPOR disposition definitions.
 It does not claim to serialize a DDI XML codebook, calculate an AAPOR rate,
 recruit respondents or implement a full GSBPM research orchestrator.
 Sensitive/community-derived research still requires competent consent,
@@ -304,40 +293,33 @@ Example request using deliberately synthetic records:
 
 ### Controlled experimental designs
 
-The `complete-randomization-test` analysis method consumes the exact
-bounded Metrologic Fisher randomization test. Cases must have recorded
-outcomes and boolean treatment assignments; metadata must name the source
-randomization protocol and explicitly declare a complete randomized design.
-The computation enumerates all allocations for up to 16 units and reports
-an exact two-sided p-value for the sharp null of *no unit-level effect*.
-It **does not** verify actual randomization, justify causal identification
-from observational exposure groups, or infer population effects. Missing
-outcomes and incomplete/nonrandom assignment are refused. A source-owned,
-independent Science receiver must establish the experimental design and
-community/participant authorization before using any result.
+The `complete-randomization-test` analysis method consumes the exact bounded Metrologic Fisher randomization test.
+Cases must have recorded outcomes and boolean treatment assignments;
+metadata must name the source randomization protocol and explicitly declare a complete randomized design.
+The computation enumerates all allocations for up to 16 units and reports an exact two-sided p-value for the sharp null of *no unit-level effect*.
+It **does not** verify actual randomization, justify causal identification from observational exposure groups, or infer population effects.
+Missing outcomes and incomplete/nonrandom assignment are refused.
+A source-owned,
+independent Science receiver must establish the experimental design and community/participant authorization before using any result.
 
 ### Descriptive linear regression
 
-The `simple-linear-regression` method measures exact ordinary-least-squares
-association between one declared numeric predictor and an outcome. Each
-case carries a paired predictor and outcome; the analyst must identify both
-measurement levels. Missing paired values fail unless a complete-case
-**descriptive-only** policy is explicitly declared and reported. The source
-reports slope, intercept, residual sum of squares and R-squared (or undefined
-when the outcome is constant). It does not report regression p-values,
-randomly assigned treatment effects, population representativeness or
-statistical causal identification.
+The `simple-linear-regression` method measures exact ordinary-least-squares association between one declared numeric predictor and an outcome.
+Each case carries a paired predictor and outcome;
+the analyst must identify both measurement levels.
+Missing paired values fail unless a complete-case **descriptive-only** policy is explicitly declared and reported.
+The source reports slope, intercept, residual sum of squares and R-squared (or undefined
+when the outcome is constant).
+It does not report regression p-values,
+randomly assigned treatment effects, population representativeness or statistical causal identification.
 
 ### Registered operation
 
-An explicit statistical-study executable is also declared as
-`analyze-study-statistics` through the same Node operation runner used by
-`reproduce-stated-claims` and `project-derived-tables`. Its input schema is
-`schemas/study-analysis.schema.json`; `operationDefinition` preserves
-`publicationAuthorized: false` and independently unreceived status.
+An explicit statistical-study executable is also declared as `analyze-study-statistics` through the same Node operation runner used by `reproduce-stated-claims` and `project-derived-tables`.
+Its input schema is `schemas/study-analysis.schema.json`;
+`operationDefinition` preserves `publicationAuthorized: false` and independently unreceived status.
 
-The old package-root index deliberately does **not** eagerly import the
-statistical module. Existing paper-claim operations and normal root exports
-retain their behavior. Consumers select the explicit
-`./analyze-study-statistics` subpath or executable; the package's exact runtime
-dependency supplies the mathematical implementation.
+The old package-root index deliberately does **not** eagerly import the statistical module.
+Existing paper-claim operations and normal root exports retain their behavior.
+Consumers select the explicit `./analyze-study-statistics` subpath or executable;
+the package's exact runtime dependency supplies the mathematical implementation.
